@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>書店缺貨道歉影片</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 1080px; height: 1920px; overflow: hidden; font-family: 'Noto Sans TC', sans-serif; background: #000; }
+    section[data-composition-id] { position: absolute; top: 0; left: 0; width: 1080px; height: 1920px; overflow: hidden; }
+    .scene { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+    .scene .bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+    .scene .overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to bottom, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0.20) 100%); }
+    .bottom-board { position: absolute; bottom: 0; left: 0; width: 100%; padding: 60px 70px 120px; background: rgba(0,0,0,0.30); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; pointer-events: none; }
+    .bottom-board .title { font-size: 95px; font-weight: 900; color: #fff; line-height: 1.35; text-align: center; margin-bottom: 20px; text-shadow: 0 2px 12px rgba(0,0,0,0.5); }
+    .bottom-board .body { font-size: 52px; font-weight: 500; color: #f5f5f5; line-height: 1.55; text-align: center; margin-bottom: 14px; }
+    .bottom-board .cta { font-size: 55px; font-weight: 700; color: #ffbb00; text-align: center; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+  <!-- 單一 composition，data-duration=25（與 build_audio.py 一致） -->
+  <section data-composition-id="root" data-start="0" data-duration="25" data-width="1080" data-height="1920">
+
+    <!-- ══ 場景 1：缺貨通知 ══ -->
+    <div class="scene" id="scene1">
+      <img class="bg" src="images/bg1.png" alt="">
+      <div class="overlay"></div>
+      <div class="bottom-board">
+        <div class="title">親愛的～</div>
+        <div class="body">你訂的那本《進擊的薯片》<br>目前缺貨中⋯⋯</div>
+      </div>
+    </div>
+
+    <!-- ══ 場景 2：道歉 ══ -->
+    <div class="scene" id="scene2">
+      <img class="bg" src="images/bg2.png" alt="">
+      <div class="overlay"></div>
+      <div class="bottom-board">
+        <div class="title">不好意思！</div>
+        <div class="body">讓你等了那麼久⋯⋯</div>
+      </div>
+    </div>
+
+    <!-- ══ 場景 3：補償禮物 ══ -->
+    <div class="scene" id="scene3">
+      <img class="bg" src="images/bg3.png" alt="">
+      <div class="overlay"></div>
+      <div class="bottom-board">
+        <div class="title">為了補償你</div>
+        <div class="body">我們準備了一份小禮物 🎁</div>
+        <div class="cta">快來店裡領取吧！</div>
+      </div>
+    </div>
+
+  </section>
+
+  <script>
+  (function() {
+    "use strict";
+
+    const s1 = document.getElementById('scene1');
+    const s2 = document.getElementById('scene2');
+    const s3 = document.getElementById('scene3');
+
+    const s1Title = s1.querySelector('.title');
+    const s1Body  = s1.querySelector('.body');
+    const s2Title = s2.querySelector('.title');
+    const s2Body  = s2.querySelector('.body');
+    const s3Title = s3.querySelector('.title');
+    const s3Body  = s3.querySelector('.body');
+    const s3Cta   = s3.querySelector('.cta');
+
+    // 初始狀態
+    gsap.set([s2, s3], { autoAlpha: 0 });
+    gsap.set([s1Title, s1Body, s2Title, s2Body, s3Title, s3Body, s3Cta], { y: 120, autoAlpha: 0 });
+
+    // 主時間軸
+    var tl = gsap.timeline({ paused: true });
+
+    // ── 場景 1 ──
+    tl.to(s1Title, { y: 0, autoAlpha: 1, duration: 0.7, ease: 'power3.out' }, 0.3);
+    tl.to(s1Body,  { y: 0, autoAlpha: 1, duration: 0.7, ease: 'power3.out' }, 0.7);
+
+    // 轉場 1→2
+    tl.to(s1, { autoAlpha: 0, duration: 0.5, ease: 'power2.out' }, 6.0);
+    tl.set(s2, { autoAlpha: 1 }, 6.5);
+
+    // ── 場景 2 ──
+    tl.to(s2Title, { y: 0, autoAlpha: 1, duration: 0.7, ease: 'power3.out' }, 6.8);
+    tl.to(s2Body,  { y: 0, autoAlpha: 1, duration: 0.7, ease: 'power3.out' }, 7.2);
+
+    // 轉場 2→3
+    tl.to(s2, { autoAlpha: 0, duration: 0.5, ease: 'power2.out' }, 12.0);
+    tl.set(s3, { autoAlpha: 1 }, 12.5);
+
+    // ── 場景 3 ──
+    tl.to(s3Title, { y: 0, autoAlpha: 1, duration: 0.7, ease: 'power3.out' }, 12.8);
+    tl.to(s3Body,  { y: 0, autoAlpha: 1, duration: 0.7, ease: 'power3.out' }, 13.2);
+    tl.to(s3Cta,   { y: 0, autoAlpha: 1, duration: 0.7, ease: 'power3.out' }, 13.8);
+
+    // 註冊 timeline
+    window.__timelines = {};
+    window.__timelines["root"] = tl;
+
+  })();
+  </script>
+</body>
+</html>

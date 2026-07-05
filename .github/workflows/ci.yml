@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyflakes
+
+      - name: Validate SKILL.md exists
+        run: |
+          if [ ! -f SKILL.md ]; then
+            echo "❌ SKILL.md not found!"
+            exit 1
+          fi
+          echo "✅ SKILL.md exists"
+
+      - name: Check SKILL.md frontmatter
+        run: |
+          head -5 SKILL.md | grep -q "^name:" && echo "✅ Has name field" || echo "⚠️  Missing name field"
+          head -5 SKILL.md | grep -q "^description:" && echo "✅ Has description field" || echo "⚠️  Missing description field"
+
+      - name: Validate templates
+        run: |
+          [ -f templates/index.html ] && echo "✅ GSAP template found"
+          [ -f templates/build_audio.py ] && echo "✅ build_audio template found"
+
+      - name: Validate examples
+        run: |
+          [ -f examples/script-example.md ] && echo "✅ Script example found"
+          [ -f examples/index.html ] && echo "✅ Example index.html found"
+          [ -f examples/build_audio.py ] && echo "✅ Example build_audio.py found"
+
+      - name: Python syntax check
+        run: |
+          for f in templates/build_audio.py examples/build_audio.py; do
+            if [ -f "$f" ]; then
+              python -m py_compile "$f" && echo "✅ $f syntax OK"
+            fi
+          done
+
+      - name: Lint with pyflakes
+        run: |
+          for f in templates/build_audio.py examples/build_audio.py; do
+            if [ -f "$f" ]; then
+              pyflakes "$f" && echo "✅ $f lint passed" || echo "⚠️  $f lint warnings (non-blocking)"
+            fi
+          done
